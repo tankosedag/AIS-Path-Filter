@@ -94,7 +94,7 @@ Zaman etiketli örnekte iki AIS gözlemi arasında 13 dakika 29 saniye vardı. K
 
 ![Zaman etiketleriyle görülen iki AIS kaydı arasındaki boşluk](docs/images/ais-observation-gap.png)
 
-### Ortalama rota ve koridor aşaması
+# Ortalama rota ve koridor aşaması
 
 [AIS Path Filter](ais_path_filter.py) ile çıkarılan seferlerden sonra, benzer güzergâhları birlikte değerlendirmek için [ais_mean_manual.py](ais_mean_manual.py) betiği kullanılır. Bu ikinci aşamanın amacı, farklı tarihlerde benzer güzergâhlardan geçen gemilerin hareketlerinden ortak bir ortalama rota çıkarmak ve referans rotaların yayılımına göre genişliği değişen bir anomali koridoru oluşturmaktır.
 
@@ -308,7 +308,7 @@ In the timestamped example, two AIS observations were 13 minutes and 29 seconds 
 
 ![Gap between two AIS observations shown with timestamp labels](docs/images/ais-observation-gap.png)
 
-### Mean path and corridor stage
+# Mean path and corridor stage
 
 After trips have been extracted with [AIS Path Filter](ais_path_filter.py), [ais_mean_manual.py](ais_mean_manual.py) is used to evaluate similar paths together. This second stage derives a shared mean path from vessels travelling along similar routes on different dates and creates an anomaly corridor whose width varies with the spread of the reference paths.
 
