@@ -14,7 +14,7 @@ QGIS’te geçmiş AIS kayıtlarından, seçtiğim bir alandan ayrılıp belirli
 
 ### 1. AIS verisi ve tarih aralığı
 
-Verileri Danimarka’nın [geçmiş AIS arşivinden](https://aisdata.ais.dk/) aldım. Günlük dosyalar `aisdk-YYYY-MM-DD.zip` biçiminde adlandırılmıştı. 1–27 Ekim 2026 arasındaki arşivleri indirdim ve içlerindeki CSV’leri bir ana klasör altında topladım.
+Verileri Danimarka’nın [geçmiş AIS arşivinden](https://aisdata.ais.dk/) aldım. Günlük dosyalar `aisdk-YYYY-MM-DD.zip` biçiminde adlandırılmıştı. 1-27 Ekim 2026 arasındaki arşivleri indirdim ve içlerindeki CSV’leri bir ana klasör altında topladım.
 
 ![Danimarka AIS arşivindeki günlük dosyalar](docs/images/ais-archive.png)
 
@@ -106,7 +106,7 @@ Proje geliştirme aşamasındadır. İstenen rota grubunu değerlendirmek için 
 
 Önce manuel olarak çevrelenen alandaki uygun AIS kayıtları seçilir. Aynı MMSI ve UTC gününe ait geçerli, tekrarsız kayıtların en az **%47,5'i** bu alanın içindeyse, o günün manuel çizilen alan dışında kalan uygun kayıtları da değerlendirmeye alınır. Oran, yalnızca seçilen yüklü katmanlardaki kayıtlar üzerinden hesaplanır. Aynı geminin farklı günleri birbirine karıştırılmaz. `trip_id` varsa farklı seferler ayrı tutulur.
 
-Gemi konumları ortak kesitlerde eşleştirilir. Bu sürümde doğu–batı doğrultusundaki rotalar için aynı doğu koordinatına karşılık gelen kesitler kullanılır. Kayıtlar tam bu konumlarda değilse, ardışık kayıtlardan aradaki konum hesaplanır. Böylece aynı ilerleme konumuna karşılık gelen referanslar karşılaştırılabilir.
+Gemi konumları ortak kesitlerde eşleştirilir. Bu sürümde doğubatı doğrultusundaki rotalar için aynı doğu koordinatına karşılık gelen kesitler kullanılır. Kayıtlar tam bu konumlarda değilse, ardışık kayıtlardan aradaki konum hesaplanır. Böylece aynı ilerleme konumuna karşılık gelen referanslar karşılaştırılabilir.
 
 Her kesitte referans konumlarının aritmetik ortalaması alınır:
 
@@ -141,7 +141,7 @@ Bu noktalar gerçek AIS kaydı değildir. Tamamen boşluğu doldurmak için üre
 
 Her ortalama nokta, varsayılan olarak önündeki 5 ve arkasındaki 5 komşu noktayla karşılaştırılır. Bu pencere iki tarafta da bulunabildiğinde komşular arasındaki eğimler hesaplanır ve ortanca değerleri kullanılarak yerel bir ilerleme eğilimi belirlenir. Ortanca kullanılması, tek bir aşırı sapmanın bu eğilimi fazla değiştirmesini önler.
 
-İncelenen noktanın yerel eğilimden kuzey–güney yönündeki uzaklığı şu eşiği aşarsa nokta düzeltme adayı olur:
+İncelenen noktanın yerel eğilimden kuzey-güney yönündeki uzaklığı şu eşiği aşarsa nokta düzeltme adayı olur:
 
 $$
 \text{Eşik}=\max\left(50\text{ metre},\3\times\text{yerel yayılım}\right)
@@ -151,7 +151,7 @@ $$
 \text{Yerel yayılım}=\text{medyan}\left(\lvert r_i\rvert\right)\times1{,}4826
 $$
 
-- **$r_i$:** Komşu noktanın hesaplanan yerel eğilimden kuzey–güney yönündeki farkıdır.
+- **$r_i$:** Komşu noktanın hesaplanan yerel eğilimden kuzey-güney yönündeki farkıdır.
 - **Medyan:** Mutlak farklar sıralandığında ortada kalan değerdir.
 - **1,4826:** MAD yönteminde kullanılan normal dağılıma göre ölçekleme katsayısıdır; medyan farkını standart sapmayla karşılaştırılabilir bir yayılım ölçeğine taşır.
 - **3:** Yerel yayılımın üç katı kadar tolerans tanımlar.
@@ -177,11 +177,11 @@ Burada $R$, ortalamadan koridorun tek tarafındaki sınıra olan uzaklıktır. �
 
 Yeşil sınır noktaları bu uzaklıklardan hesaplanır ve üst-alt tarafta kendi sıralarında çizgilerle birleştirilir. Koridor ortalama merkezli ve simetriktir. Çember veya dairesel tampon kullanılmaz. Referansların yayılımı arttığında koridor genişler, azaldığında daralır. Ani daralmaları önlemek ve referansları kapsamak için komşu kesitlerin en büyük sapması da hesaba katılabilir; bu nedenle yerel sınır tek bir kayda göre hesaplanan mesafeden daha dışarıda kalabilir.
 
-Mevcut kodda $x$, aynı doğu koordinatındaki kuzey–güney kesitinde ölçülür; kıvrımlı ortalama çizgiye en kısa dik mesafe değildir. Tam çakışan referanslarda sıfır genişlikli poligon oluşmasını önlemek için 0,01 metre sayısal alt sınır kullanılır.
+Mevcut kodda $x$, aynı doğu koordinatındaki kuzey-güney kesitinde ölçülür; kıvrımlı ortalama çizgiye en kısa dik mesafe değildir. Tam çakışan referanslarda sıfır genişlikli poligon oluşmasını önlemek için 0,01 metre sayısal alt sınır kullanılır.
 
 ![Referans rotalar, kırmızı ortalama rota ve yeşil anomali koridoru](docs/images/mean-path-corridor-tr.png)
 
-*Referans rotalardan hesaplanan kırmızı ortalama rota ve bu rotayı merkez alan yeşil koridor. Görselde ortalama–referans uzaklığı x, referansın dışındaki ek mesafe 1,75x olarak gösterilir.*
+*Referans rotalardan hesaplanan kırmızı ortalama rota ve bu rotayı merkez alan yeşil koridor. Görselde ortalama-referans uzaklığı x, referansın dışındaki ek mesafe 1,75x olarak gösterilir.*
 
 Bu koridor, referans hareketlerden farklılaşan konumları incelemek için bir başlangıç sağlar. Koridor dışında olmak tek başına tehlikeli veya yasa dışı hareket kanıtı değildir. Tahmini rota bağlantıları kara/deniz maskesiyle otomatik doğrulanmaz.
 
@@ -200,7 +200,7 @@ Bu koridor, referans hareketlerden farklılaşan konumları incelemek için bir 
 | `coridor_1` / `coridor_points_1` | Yeşil koridor sınır çizgileri ve bunları oluşturan noktalar. |
 | `coridor_area_1` / `selection_1` | Koridor poligonu ve manuel seçim alanı; başlangıçta gizlidir. |
 | `report.html` / `summary.json` | Yöntem, ayarlar, tahminler ve kontrol sonuçları. |
-| CSV dökümleri | Gün bazında tamamlama, referans–ortalama farkları, ortalama noktalar ve sınır noktaları. |
+| CSV dökümleri | Gün bazında tamamlama, referans-ortalama farkları, ortalama noktalar ve sınır noktaları. |
 
 Sonraki sonuçlarda numara artar. Kaynak AIS katmanları değiştirilmez ve yeni referans nokta/rota katmanları oluşturulmaz; referanslar hesaplamada kullanılır ve farkları dökümlere yazılır. Öznitelik tablosundaki `mean_elapsed`, süreyi `00:12:32,44` biçiminde gösterir. Hesaplamalarda kullanılan sayısal saniye değeri de korunur. Süre başlangıcı aynı gün ve seferin yüklü ilk kaydıdır; doğrulanmış rıhtım kalkışı değildir.
 
@@ -228,7 +228,7 @@ I wrote a Python script for QGIS to extract vessel trips that left a selected ar
 
 ### 1. AIS data and date range
 
-I obtained the data from the Danish [historical AIS archive](https://aisdata.ais.dk/). Daily files were named `aisdk-YYYY-MM-DD.zip`. I downloaded the archives for 1–27 October 2026 and gathered the extracted CSVs under one parent folder.
+I obtained the data from the Danish [historical AIS archive](https://aisdata.ais.dk/). Daily files were named `aisdk-YYYY-MM-DD.zip`. I downloaded the archives for 1-27 October 2026 and gathered the extracted CSVs under one parent folder.
 
 ![Daily files in the Danish AIS archive](docs/images/ais-archive.png)
 
@@ -270,7 +270,7 @@ When selecting westbound trips, I wanted to retain vessel movements through the 
 | Criterion | Setting and application in the example study |
 | --- | --- |
 | Departure detection | The script required 2 observations spanning at least 60 seconds inside the origin and at least 3 observations after the exit. For accepted trips, it also retained the last continuous visit inside the origin. |
-| Westward progress | At least one observation passed `0.01°` west of the polygon’s westernmost longitude. The greatest westward progress from the last position inside the origin reached at least 5 km and equalled or exceeded the maximum north–south displacement. |
+| Westward progress | At least one observation passed `0.01°` west of the polygon’s westernmost longitude. The greatest westward progress from the last position inside the origin reached at least 5 km and equalled or exceeded the maximum north-south displacement. |
 | Trip splitting | The script split a trip when consecutive observations were more than 60 minutes apart or the speed inferred from their positions exceeded 80 knots. |
 
 I compared forward and lateral displacement to separate trips that initially travelled west and then turned mainly north or south. The script determined direction from the time-ordered AIS positions. `Heading` indicated where the bow was pointing, `COG` indicated course over ground, and `SOG` indicated speed over ground. The script wrote `COG` and `SOG` to the point output. It used none of these fields as thresholds for direction or position jumps.
@@ -320,7 +320,7 @@ The project is still under development. A manual area selection is currently use
 
 Suitable AIS records inside the manually enclosed area are selected first. If at least **47.5%** of the valid unique records for the same MMSI and UTC day lie inside the area, suitable records outside the polygon for that day are also considered. The denominator includes only records available in the checked loaded layers. Different days for the same vessel are kept separate. Different trips remain separate when a `trip_id` field is available.
 
-Vessel positions are matched at shared sections. For east–west paths, this version uses sections at common easting coordinates. When a record does not fall exactly on a section, its position is interpolated between consecutive observations. Reference positions at the same stage of spatial progress can then be compared.
+Vessel positions are matched at shared sections. For east-west paths, this version uses sections at common easting coordinates. When a record does not fall exactly on a section, its position is interpolated between consecutive observations. Reference positions at the same stage of spatial progress can then be compared.
 
 The arithmetic mean of the reference positions is calculated at each section:
 
@@ -391,7 +391,7 @@ Here, $R$ is the distance from the mean to the boundary on one side of the corri
 
 Green boundary points are calculated from these distances and connected in order along the upper and lower sides. The corridor is symmetric about the mean. Circles and circular buffers are not used. The corridor widens where the references spread out and narrows where they converge. Maximum deviations from neighbouring sections may also be included to avoid abrupt narrowing and retain reference coverage, so the local boundary can lie farther out than a distance calculated from a single observation.
 
-In the current code, $x$ is measured along the north–south section at the same easting. It is not the shortest perpendicular distance to a curved mean path. A numerical floor of 0.01 metres prevents a zero-width polygon when reference positions coincide exactly.
+In the current code, $x$ is measured along the north-south section at the same easting. It is not the shortest perpendicular distance to a curved mean path. A numerical floor of 0.01 metres prevents a zero-width polygon when reference positions coincide exactly.
 
 ![Reference paths, the red mean path and the green anomaly corridor](docs/images/mean-path-corridor-en.png)
 
