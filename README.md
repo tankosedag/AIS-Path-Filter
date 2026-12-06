@@ -144,7 +144,7 @@ Her ortalama nokta, varsayılan olarak önündeki 5 ve arkasındaki 5 komşu nok
 İncelenen noktanın yerel eğilimden kuzey-güney yönündeki uzaklığı şu eşiği aşarsa nokta düzeltme adayı olur:
 
 $$
-\text{Eşik}=\max\left(50\text{ metre},\3\times\text{yerel yayılım}\right)
+\text{Eşik}=\max\left(50\text{ metre}, 3\times\text{yerel yayılım}\right)
 $$
 
 $$
