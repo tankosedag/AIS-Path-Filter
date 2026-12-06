@@ -146,20 +146,18 @@ Her ortalama nokta, varsayılan olarak önündeki 5 ve arkasındaki 5 komşu nok
 İncelenen noktanın yerel eğilimden kuzey–güney yönündeki uzaklığı şu eşiği aşarsa nokta düzeltme adayı olur:
 
 $$
-T=\max\left(50\text{ m},\;3s\right)
+\text{Eşik}=\max\left(50\text{ metre},\;3\times\text{yerel yayılım}\right)
 $$
 
 $$
-s=1{,}4826\times\operatorname{medyan}\left(|r_i|\right)
+\text{Yerel yayılım}=\text{medyan}\left(\lvert r_i\rvert\right)\times1{,}4826
 $$
 
-| Terim | Açıklama |
-| --- | --- |
-| $r_i$ | Komşu noktanın hesaplanan yerel eğilimden kuzey–güney yönündeki farkı. |
-| $\operatorname{medyan}(|r_i|)$ | Mutlak farklar sıralandığında ortada kalan değer. |
-| $1{,}4826$ | MAD yönteminde kullanılan normal dağılıma göre ölçekleme katsayısı; medyan farkını standart sapmayla karşılaştırılabilir bir yayılım ölçeğine taşır. |
-| $3$ | Yerel yayılımın üç katı kadar tolerans tanımlar. |
-| $\max$ | İki değerden büyüğünü seçer; varsayılan eşik 50 metrenin altına düşmez. |
+- **$r_i$:** Komşu noktanın hesaplanan yerel eğilimden kuzey–güney yönündeki farkıdır.
+- **Medyan:** Mutlak farklar sıralandığında ortada kalan değerdir.
+- **1,4826:** MAD yönteminde kullanılan normal dağılıma göre ölçekleme katsayısıdır; medyan farkını standart sapmayla karşılaştırılabilir bir yayılım ölçeğine taşır.
+- **3:** Yerel yayılımın üç katı kadar tolerans tanımlar.
+- **max:** İki değerden büyüğünü seçer; varsayılan eşik 50 metrenin altına düşmez.
 
 Buradaki yerel yayılım yaklaşık bir ölçüdür. Artıkların normal dağılımı doğrulanmış değildir; eşik kesin bir güven sınırı olarak yorumlanmaz. 50 metre ve komşuluk boyutu ayarlardan değiştirilebilir.
 
@@ -362,20 +360,18 @@ Each mean point is compared with the previous 5 and following 5 neighbouring poi
 A point becomes a correction candidate if its northing difference from the local trend exceeds this threshold:
 
 $$
-T=\max\left(50\text{ m},\;3s\right)
+\text{Threshold}=\max\left(50\text{ metres},\;3\times\text{local spread}\right)
 $$
 
 $$
-s=1.4826\times\operatorname{median}\left(|r_i|\right)
+\text{Local spread}=\text{median}\left(\lvert r_i\rvert\right)\times1.4826
 $$
 
-| Term | Meaning |
-| --- | --- |
-| $r_i$ | Northing residual of a neighbouring point relative to the local trend. |
-| $\operatorname{median}(|r_i|)$ | Middle value after the absolute residuals are sorted. |
-| $1.4826$ | Normal-consistency scaling factor used with MAD; it puts the median residual on a scale comparable to standard deviation. |
-| $3$ | Sets a tolerance of three times the local spread. |
-| $\max$ | Selects the larger value; the default threshold cannot fall below 50 metres. |
+- **$r_i$:** Northing residual of a neighbouring point relative to the local trend.
+- **Median:** Middle value after the absolute residuals are sorted.
+- **1.4826:** Normal-consistency scaling factor used with MAD; it puts the median residual on a scale comparable to standard deviation.
+- **3:** Sets a tolerance of three times the local spread.
+- **max:** Selects the larger value; the default threshold cannot fall below 50 metres.
 
 This local spread is an approximate measure. Normality of the residuals has not been established, so the threshold is not an exact confidence limit. The 50-metre setting and neighbourhood size can be changed in the dialog.
 
