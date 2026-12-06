@@ -1,3 +1,9 @@
+<a name="top"></a>
+
+[![English](https://img.shields.io/badge/Language-English-2563eb?style=for-the-badge)](#english)
+[![Ortalama rota](https://img.shields.io/badge/Ortalama-Rota-dc2626?style=for-the-badge)](#ortalama-rota)
+[![Koridor](https://img.shields.io/badge/Koridor-Olusturma-15803d?style=for-the-badge)](#koridor)
+
 # AIS Path Filter
 
 ## Türkçe
@@ -90,9 +96,133 @@ Zaman etiketli örnekte iki AIS gözlemi arasında 13 dakika 29 saniye vardı. K
 
 ![Zaman etiketleriyle görülen iki AIS kaydı arasındaki boşluk](docs/images/ais-observation-gap.png)
 
+### 6. Ortalama rota ve koridor aşaması
+
+[AIS Path Filter](ais_path_filter.py) ile çıkarılan seferlerden sonra, benzer güzergâhları birlikte değerlendirmek için [ais_mean_manual.py](ais_mean_manual.py) betiği kullanılır. Bu ikinci aşamanın amacı, farklı tarihlerde benzer güzergâhlardan geçen gemilerin hareketlerinden ortak bir ortalama rota çıkarmak ve referans rotaların yayılımına göre genişliği değişen bir anomali koridoru oluşturmaktır.
+
+Proje geliştirme aşamasındadır. İstenen rota grubunu değerlendirmek için işlemler şimdilik manuel alan seçimiyle yapılır. Ortalama çıkarma betiği ham CSV arşivini yeniden taramaz; QGIS'te yüklü ve ayarlarda işaretlenen AIS nokta katmanlarını kullanır. Doğu ve batı yönleri ayrı değerlendirilir.
+
+<a name="ortalama-rota"></a>
+
+### 7. Ortalama rota oluşturma
+
+Önce manuel olarak çevrelenen alandaki uygun AIS kayıtları seçilir. Aynı MMSI ve UTC gününe ait geçerli, tekrarsız kayıtların en az **%47,5'i** bu alanın içindeyse, o günün manuel çizilen alan dışında kalan uygun kayıtları da değerlendirmeye alınır. Oran, yalnızca seçilen yüklü katmanlardaki kayıtlar üzerinden hesaplanır. Aynı geminin farklı günleri birbirine karıştırılmaz. `trip_id` varsa farklı seferler ayrı tutulur.
+
+Gemi konumları ortak kesitlerde eşleştirilir. Bu sürümde doğu–batı doğrultusundaki rotalar için aynı doğu koordinatına karşılık gelen kesitler kullanılır. Kayıtlar tam bu konumlarda değilse, ardışık kayıtlardan aradaki konum hesaplanır. Böylece aynı ilerleme konumuna karşılık gelen referanslar karşılaştırılabilir.
+
+Her kesitte referans konumlarının aritmetik ortalaması alınır:
+
+$$
+\bar{y}_k = \frac{y_{1k}+y_{2k}+\cdots+y_{nk}}{n}
+$$
+
+Burada $n$, o kesite katkı veren sefer sayısıdır. Her sefer bir katkı verir; daha sık AIS mesajı gönderen gemiye daha fazla ağırlık verilmez. Hesaplanan kırmızı ortalama noktalar sırayla birleştirilerek rota oluşturulur.
+
+Veri boşlukları komşu konumlardan tahmin edilerek tamamlanır. Ani ve kısa sapmalar yerel olarak kontrol edilir; referansların tutarlı biçimde desteklediği kıvrımlar korunur. Tahmini ve düzeltilen noktalar öznitelik tablosunda işaretlenir.
+
+### 8. Veri boşluklarının tamamlanması
+
+Boşluğun iki tarafındaki ortalama noktalar bulunur. Aralarına, belirlenen nokta aralığına göre yeni noktalar yerleştirilir. Yeni noktaların konumu iki uç nokta arasında doğrusal enterpolasyonla hesaplanır:
+
+$$
+P(t)=(1-t)P_A+tP_B,\qquad 0\leq t\leq1
+$$
+
+| Sembol | Açıklama |
+| --- | --- |
+| $P_A$ | Boşluğun başlangıcındaki bilinen konum. |
+| $P_B$ | Boşluğun sonundaki bilinen konum. |
+| $t$ | İki konum arasındaki ilerleme oranı; saat veya süre değildir. |
+| $P(t)$ | Bu orana karşılık gelen tahmini konum. |
+
+X ve Y koordinatları ayrı ayrı hesaplanır. Örneğin boşluğun tam ortasında $t=0{,}5$ olur ve yeni konum iki uç noktanın ortasına yerleştirilir. İki uç noktaya ulaşma süreleri 10 dakika ve 14 dakika ise, aradaki orta noktaya 12 dakika atanır.
+
+Bu noktalar gerçek AIS kaydı değildir. Tamamen boşluğu doldurmak için üretilen noktalar QGIS öznitelik tablosunda `is_estimated=true` ve `n_refs=0` olarak işaretlenir. Tek bir seferin desteklediği düşük destekli noktalar da tahmin olarak işaretlenebilir; bu durumda `n_refs=1` olur. Bu yöntem boşluğu düz bir bağlantıyla tamamlar; geminin boşluk içindeki gerçek kıvrımlarını bilemez. Boşluk uzadıkça tahmine ilişkin belirsizlik artar.
+
+### 9. Ani sapma kontrolü
+
+Her ortalama nokta, varsayılan olarak önündeki 5 ve arkasındaki 5 komşu noktayla karşılaştırılır. Bu pencere iki tarafta da bulunabildiğinde komşular arasındaki eğimler hesaplanır ve ortanca değerleri kullanılarak yerel bir ilerleme eğilimi belirlenir. Ortanca kullanılması, tek bir aşırı sapmanın bu eğilimi fazla değiştirmesini önler.
+
+İncelenen noktanın yerel eğilimden kuzey–güney yönündeki uzaklığı şu eşiği aşarsa nokta düzeltme adayı olur:
+
+$$
+T=\max\left(50\text{ m},\;3s\right)
+$$
+
+$$
+s=1{,}4826\times\operatorname{medyan}\left(|r_i|\right)
+$$
+
+| Terim | Açıklama |
+| --- | --- |
+| $r_i$ | Komşu noktanın hesaplanan yerel eğilimden kuzey–güney yönündeki farkı. |
+| $\operatorname{medyan}(|r_i|)$ | Mutlak farklar sıralandığında ortada kalan değer. |
+| $1{,}4826$ | MAD yönteminde kullanılan normal dağılıma göre ölçekleme katsayısı; medyan farkını standart sapmayla karşılaştırılabilir bir yayılım ölçeğine taşır. |
+| $3$ | Yerel yayılımın üç katı kadar tolerans tanımlar. |
+| $\max$ | İki değerden büyüğünü seçer; varsayılan eşik 50 metrenin altına düşmez. |
+
+Buradaki yerel yayılım yaklaşık bir ölçüdür. Artıkların normal dağılımı doğrulanmış değildir; eşik kesin bir güven sınırı olarak yorumlanmaz. 50 metre ve komşuluk boyutu ayarlardan değiştirilebilir.
+
+Yalnızca mesafeye bakılarak düzeltme yapılmaz. O noktaya katkı veren seferlerin, komşu kesitlerdeki seferlerle ne kadar örtüştüğü de kontrol edilir. Katkı veren sefer kümesi belirgin biçimde değişmişse ve nokta yerel eğilimden fazla uzaklaşmışsa, nokta bu eğilime yaklaştırılır. Düzeltme `was_adjusted=true` olarak kaydedilir; önceki kuzey koordinatı `raw_y` alanında tutulur.
+
+Aynı seferler komşu kesitlerde de benzer bir kıvrımı destekliyorsa düzeltme uygulanmaz. Böylece kısa bir sıçrama hafifletilirken bütün rota zorla düzleştirilmez. Bu kontrol, kıvrımın gerçek olduğunu kesin olarak kanıtlamaz; referansların tutarlılığını esas alır.
+
+<a name="koridor"></a>
+
+### 10. Anomali koridoru oluşturma
+
+Her kesitte ortalama ile en dıştaki uygun referans arasındaki mesafe $x$ olarak alınır. Referansın dışına, ortalamadan uzaklaşan yönde bu mesafenin **1,75 katı** kadar ek pay bırakılır:
+
+$$
+R=x+1{,}75x=2{,}75x
+$$
+
+Burada $R$, ortalamadan koridorun tek tarafındaki sınıra olan uzaklıktır. Örneğin referans ortalamadan 40 metre uzaktaysa, referanstan dışarı doğru 70 metre daha ilerlenir. Koridor sınırı ortalamadan 110 metre uzaklıkta oluşur. Aynı uzaklık karşı tarafa da uygulanır; bu kesitte toplam koridor genişliği 220 metre olur.
+
+Yeşil sınır noktaları bu uzaklıklardan hesaplanır ve üst-alt tarafta kendi sıralarında çizgilerle birleştirilir. Koridor ortalama merkezli ve simetriktir. Çember veya dairesel tampon kullanılmaz. Referansların yayılımı arttığında koridor genişler, azaldığında daralır. Ani daralmaları önlemek ve referansları kapsamak için komşu kesitlerin en büyük sapması da hesaba katılabilir; bu nedenle yerel sınır tek bir kayda göre hesaplanan mesafeden daha dışarıda kalabilir.
+
+Mevcut kodda $x$, aynı doğu koordinatındaki kuzey–güney kesitinde ölçülür; kıvrımlı ortalama çizgiye en kısa dik mesafe değildir. Tam çakışan referanslarda sıfır genişlikli poligon oluşmasını önlemek için 0,01 metre sayısal alt sınır kullanılır.
+
+![Referans rotalar, kırmızı ortalama rota ve yeşil anomali koridoru](docs/images/mean-path-corridor-tr.png)
+
+*Referans rotalardan hesaplanan kırmızı ortalama rota ve bu rotayı merkez alan yeşil koridor. Görselde ortalama–referans uzaklığı x, referansın dışındaki ek mesafe 1,75x olarak gösterilir.*
+
+Bu koridor, referans hareketlerden farklılaşan konumları incelemek için bir başlangıç sağlar. Koridor dışında olmak tek başına tehlikeli veya yasa dışı hareket kanıtı değildir. Tahmini rota bağlantıları kara/deniz maskesiyle otomatik doğrulanmaz.
+
+### 11. Ortalama ve koridor betiğini QGIS'te kullanma
+
+1. İlk aşamada üretilen AIS **nokta katmanlarını** QGIS'te açık tut.
+2. QGIS Python Konsolu editöründen [ais_mean_manual.py](ais_mean_manual.py) dosyasını açıp çalıştır.
+3. Ayar penceresinde kullanılacak nokta katmanlarını ve çıktı klasörünü seç. Gerekirse tarih aralığı ile zaman, MMSI ve sefer alanlarını belirt.
+4. Hesaplama için metre cinsinden bir projeksiyon kullan. Esbjerg örneğinde `EPSG:32632` kullanılır; harita projesinin CRS'si farklı olabilir.
+5. Harita üzerinde sol tıklayarak köşeler ekle. Sağ tık veya Enter alanı tamamlar ve hesaplamayı başlatır. Backspace/Delete son köşeyi siler; Esc çizimi iptal eder.
+
+| Çıktı | İçeriği |
+| --- | --- |
+| `mean_ais-1` | Kırmızı ortalama noktalar; destek, tahmin, düzeltme ve süre bilgileri. |
+| `mean_path1` | Ortalama noktaları birleştiren kesintisiz kırmızı rota. |
+| `coridor_1` / `coridor_points_1` | Yeşil koridor sınır çizgileri ve bunları oluşturan noktalar. |
+| `coridor_area_1` / `selection_1` | Koridor poligonu ve manuel seçim alanı; başlangıçta gizlidir. |
+| `report.html` / `summary.json` | Yöntem, ayarlar, tahminler ve kontrol sonuçları. |
+| CSV dökümleri | Gün bazında tamamlama, referans–ortalama farkları, ortalama noktalar ve sınır noktaları. |
+
+Sonraki sonuçlarda numara artar. Kaynak AIS katmanları değiştirilmez ve yeni referans nokta/rota katmanları oluşturulmaz; referanslar hesaplamada kullanılır ve farkları dökümlere yazılır. Öznitelik tablosundaki `mean_elapsed`, süreyi `00:12:32,44` biçiminde gösterir. Hesaplamalarda kullanılan sayısal saniye değeri de korunur. Süre başlangıcı aynı gün ve seferin yüklü ilk kaydıdır; doğrulanmış rıhtım kalkışı değildir.
+
+Daha önce kaydedilen sonuçları hesaplamayı tekrarlamadan açmak için [open_manual_results.py](open_manual_results.py) kullanılabilir. Bu betik önce ana Python dosyasını, ardından tamamlanmış sonuç klasörünü seçtirir.
+
+[Başa dön](#top) · [English: mean path](#mean-path) · [English: corridor](#corridor)
+
+
+*Not: Python betiklerinin hazırlanmasında yapay zekâ desteğinden yararlanılmıştır.*
+
 ---
 
+<a name="english"></a>
+
 ## English
+
+[Mean path](#mean-path) · [Corridor](#corridor) · [Türkçe](#top)
+
 
 I wrote a Python script for QGIS to extract vessel trips that left a selected area and travelled in a specified direction from historical AIS records. The tool can be used with different study areas. As an example, I examined trips travelling west from Esbjerg Harbour into the North Sea.
 
@@ -181,3 +311,121 @@ In the harbour close-up, I saw trips converge along the same channel segment. In
 In the timestamped example, two AIS observations were 13 minutes and 29 seconds apart. The script connected the points with a line. I did not interpret that segment as the vessel’s observed route because there were no records showing the path it took during that interval.
 
 ![Gap between two AIS observations shown with timestamp labels](docs/images/ais-observation-gap.png)
+
+### 6. Mean path and corridor stage
+
+After trips have been extracted with [AIS Path Filter](ais_path_filter.py), [ais_mean_manual.py](ais_mean_manual.py) is used to evaluate similar paths together. This second stage derives a shared mean path from vessels travelling along similar routes on different dates and creates an anomaly corridor whose width varies with the spread of the reference paths.
+
+The project is still under development. A manual area selection is currently used to identify the path family to be examined. The mean-path script uses AIS point layers already loaded and checked in QGIS; it does not rescan the raw CSV archive. Eastbound and westbound movements are processed separately.
+
+<a name="mean-path"></a>
+
+### 7. Creating the mean path
+
+Suitable AIS records inside the manually enclosed area are selected first. If at least **47.5%** of the valid unique records for the same MMSI and UTC day lie inside the area, suitable records outside the polygon for that day are also considered. The denominator includes only records available in the checked loaded layers. Different days for the same vessel are kept separate. Different trips remain separate when a `trip_id` field is available.
+
+Vessel positions are matched at shared sections. For east–west paths, this version uses sections at common easting coordinates. When a record does not fall exactly on a section, its position is interpolated between consecutive observations. Reference positions at the same stage of spatial progress can then be compared.
+
+The arithmetic mean of the reference positions is calculated at each section:
+
+$$
+\bar{y}_k = \frac{y_{1k}+y_{2k}+\cdots+y_{nk}}{n}
+$$
+
+Here, $n$ is the number of voyages contributing to that section. Each voyage contributes one position; a vessel reporting more frequently receives no additional weight. The red mean points are connected in order to form the mean path.
+
+Data gaps are estimated from neighbouring positions. Short abrupt deviations are reviewed locally while bends consistently supported by the references are retained. Estimated and adjusted points are identified in the attribute table.
+
+### 8. Filling data gaps
+
+The mean points on either side of a gap are identified. New points are placed between them using the selected section spacing. Their positions are calculated by linear interpolation:
+
+$$
+P(t)=(1-t)P_A+tP_B,\qquad 0\leq t\leq1
+$$
+
+| Symbol | Meaning |
+| --- | --- |
+| $P_A$ | Known position at the start of the gap. |
+| $P_B$ | Known position at the end of the gap. |
+| $t$ | Fractional progress between the positions; it is not a time or duration. |
+| $P(t)$ | Estimated position at that fraction. |
+
+The X and Y coordinates are calculated separately. At the midpoint, $t=0.5$ places the new position halfway between the endpoints. If the elapsed times at the endpoints are 10 and 14 minutes, the midpoint is assigned 12 minutes.
+
+These points are not actual AIS observations. Points created entirely to fill a gap are marked `is_estimated=true` and `n_refs=0` in the QGIS attribute table. Low-support positions derived from one voyage may also be marked as estimated; those points have `n_refs=1`. The method fills the gap with a straight connection and cannot recover the vessel's actual turns within the missing interval. Longer gaps involve greater uncertainty.
+
+### 9. Reviewing abrupt deviations
+
+Each mean point is compared with the previous 5 and following 5 neighbouring points by default. Where this window is available on both sides, slopes between the neighbours are calculated and their medians are used to establish a local trend. The median limits the effect of an individual extreme deviation on that trend.
+
+A point becomes a correction candidate if its northing difference from the local trend exceeds this threshold:
+
+$$
+T=\max\left(50\text{ m},\;3s\right)
+$$
+
+$$
+s=1.4826\times\operatorname{median}\left(|r_i|\right)
+$$
+
+| Term | Meaning |
+| --- | --- |
+| $r_i$ | Northing residual of a neighbouring point relative to the local trend. |
+| $\operatorname{median}(|r_i|)$ | Middle value after the absolute residuals are sorted. |
+| $1.4826$ | Normal-consistency scaling factor used with MAD; it puts the median residual on a scale comparable to standard deviation. |
+| $3$ | Sets a tolerance of three times the local spread. |
+| $\max$ | Selects the larger value; the default threshold cannot fall below 50 metres. |
+
+This local spread is an approximate measure. Normality of the residuals has not been established, so the threshold is not an exact confidence limit. The 50-metre setting and neighbourhood size can be changed in the dialog.
+
+Distance alone does not determine whether a point is corrected. The overlap between voyages contributing to that point and those contributing to neighbouring sections is also checked. If the contributor set changes substantially and the point lies too far from the local trend, its position is moved towards that trend. The change is recorded as `was_adjusted=true` and the original northing is retained in `raw_y`.
+
+If the same voyages support a similar bend in neighbouring sections, no correction is applied. A short excursion can therefore be reduced without forcing the entire path into a straight line. This check does not prove that a bend is real; it uses consistency among the references.
+
+<a name="corridor"></a>
+
+### 10. Creating the anomaly corridor
+
+At each section, $x$ is the distance from the mean to the outermost suitable reference. An extra distance of **1.75 times** this value is added beyond the reference in the direction away from the mean:
+
+$$
+R=x+1.75x=2.75x
+$$
+
+Here, $R$ is the distance from the mean to the boundary on one side of the corridor. If the reference is 40 metres from the mean, the boundary is placed a further 70 metres beyond it. The boundary is therefore 110 metres from the mean. The same distance is applied on the opposite side, giving a total corridor width of 220 metres at that section.
+
+Green boundary points are calculated from these distances and connected in order along the upper and lower sides. The corridor is symmetric about the mean. Circles and circular buffers are not used. The corridor widens where the references spread out and narrows where they converge. Maximum deviations from neighbouring sections may also be included to avoid abrupt narrowing and retain reference coverage, so the local boundary can lie farther out than a distance calculated from a single observation.
+
+In the current code, $x$ is measured along the north–south section at the same easting. It is not the shortest perpendicular distance to a curved mean path. A numerical floor of 0.01 metres prevents a zero-width polygon when reference positions coincide exactly.
+
+![Reference paths, the red mean path and the green anomaly corridor](docs/images/mean-path-corridor-en.png)
+
+*The red mean path is calculated from the reference paths and forms the centre of the green corridor. The image labels the mean-to-reference distance as x and the extra outward distance beyond the reference as 1.75x.*
+
+The corridor provides a starting point for examining positions that differ from the reference movements. Being outside it is not sufficient evidence of dangerous or unlawful activity. Estimated path connections are not automatically checked against a land/sea mask.
+
+### 11. Using the mean-path and corridor script in QGIS
+
+1. Keep the AIS **point layers** produced in the first stage open in QGIS.
+2. Open [ais_mean_manual.py](ais_mean_manual.py) in the QGIS Python Console editor and run it.
+3. Select the point layers and output folder in the dialog. Set the date range and time, MMSI or trip fields if needed.
+4. Use a projected calculation CRS in metres. The Esbjerg example uses `EPSG:32632`; the map project's CRS may differ.
+5. Add polygon vertices with left clicks. Right click or Enter completes the selection and starts processing. Backspace/Delete removes the last vertex and Esc cancels the drawing.
+
+| Output | Contents |
+| --- | --- |
+| `mean_ais-1` | Red mean points with support, estimate, correction and elapsed-time attributes. |
+| `mean_path1` | Continuous red path connecting the mean points. |
+| `coridor_1` / `coridor_points_1` | Green corridor boundary lines and the points used to build them. |
+| `coridor_area_1` / `selection_1` | Corridor polygon and manual selection area; initially hidden. |
+| `report.html` / `summary.json` | Method, settings, estimates and verification results. |
+| CSV reports | Daily expansion decisions, reference-to-mean differences, mean points and boundary points. |
+
+The number increases for subsequent results. Source AIS layers remain unchanged. New reference point/path layers are not created; references are used internally and their differences are written to the reports. In the attribute table, `mean_elapsed` displays a duration such as `00:12:32,44`. Numeric elapsed seconds are retained for calculations. The time origin is the first loaded record for the same voyage and day rather than a confirmed berth departure.
+
+To reopen saved results without repeating the calculation, run [open_manual_results.py](open_manual_results.py). It first asks for the main Python script and then for the completed result folder.
+
+[Back to top](#top) · [Türkçe: ortalama rota](#ortalama-rota) · [Türkçe: koridor](#koridor)
+
+*Note: AI tools assisted with the preparation of the Python scripts.*
