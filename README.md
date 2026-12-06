@@ -144,7 +144,7 @@ Her ortalama nokta, varsayılan olarak önündeki 5 ve arkasındaki 5 komşu nok
 İncelenen noktanın yerel eğilimden kuzey–güney yönündeki uzaklığı şu eşiği aşarsa nokta düzeltme adayı olur:
 
 $$
-\text{Eşik}=\max\left(50\text{ metre},\;3\times\text{yerel yayılım}\right)
+\text{Eşik}=\max\left(50\text{ metre},\3\times\text{yerel yayılım}\right)
 $$
 
 $$
@@ -358,7 +358,7 @@ Each mean point is compared with the previous 5 and following 5 neighbouring poi
 A point becomes a correction candidate if its northing difference from the local trend exceeds this threshold:
 
 $$
-\text{Threshold}=\max\left(50\text{ metres},\;3\times\text{local spread}\right)
+\text{Threshold}=\max\left(50\text{ metres},\3\times\text{local spread}\right)
 $$
 
 $$
