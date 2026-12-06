@@ -206,10 +206,9 @@ Sonraki sonuçlarda numara artar. Kaynak AIS katmanları değiştirilmez ve yeni
 
 Daha önce kaydedilen sonuçları hesaplamayı tekrarlamadan açmak için [open_manual_results.py](open_manual_results.py) kullanılabilir. Bu betik önce ana Python dosyasını, ardından tamamlanmış sonuç klasörünü seçtirir.
 
-[Başa dön](#top) · [English: mean path](#mean-path) · [English: corridor](#corridor)
-
-
 *Not: Python betiklerinin hazırlanmasında yapay zekâ desteğinden yararlanılmıştır.*
+
+[Başa dön](#top) · [English: mean path](#mean-path) · [English: corridor](#corridor)
 
 ---
 
@@ -358,7 +357,7 @@ Each mean point is compared with the previous 5 and following 5 neighbouring poi
 A point becomes a correction candidate if its northing difference from the local trend exceeds this threshold:
 
 $$
-\text{Threshold}=\max\left(50\text{ metres},\3\times\text{local spread}\right)
+\text{Threshold}=\max\left(50\text{ metres}, 3\times\text{local spread}\right)
 $$
 
 $$
